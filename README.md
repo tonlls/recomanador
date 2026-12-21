@@ -45,11 +45,11 @@ Al repositori: *Settings → Secrets and variables → Actions → New repositor
 
 Nota: el primer push a `main` pot fallar mentre no existeixin tots els secrets i la variable `WORKER_URL`. Quan els tinguis, torna a executar el workflow amb *Run workflow* (`workflow_dispatch`).
 
-Si uses un domini propi per a la web, actualitza `ALLOWED_ORIGINS` (a `worker.yml`) perqu� inclogui aquest origen.
+Si uses un domini propi per a la web, actualitza `ALLOWED_ORIGINS` (a `worker.yml`) perquè inclogui aquest origen.
 
 ### 6. Activar GitHub Pages
 
-*Settings → Pages → Build and deployment → Source: **GitHub Actions***. Després executa *Actions → Deploy Pages → Run workflow* (o fes un push a `main` que toqui `web/`). La web quedarà a `https://<propietari>.github.io/<repositori>/`.
+*Settings → Pages → Build and deployment → Source: **GitHub Actions***. Després executa *Actions → Deploy Pages → Run workflow* (o fes un push a `main` que toqui `web/`). La web quedarà a `https://<propietari>.github.io/<repositori>/`. Si el repositori es diu `<propietari>.github.io`, es serveix a l'arrel (`https://<propietari>.github.io/`).
 
 ### 7. Compartir l'URL i el codi d'accés
 
