@@ -47,6 +47,43 @@ describe('recommend', () => {
     expect(r.exhausted).toBe(true)
   })
 
+  it('extra rounds fetch pages 1..3 of the filtered discover', async () => {
+    const liked = [mk('tv', 'l', { genres: ['drama'] })]
+    const byGenres = vi.fn(async (_g: Genre[], _l: unknown, page: number) => [mk('tv', `n${page}`, { year: 1900 })])
+    const similar = vi.fn(async () => [mk('tv', 's', { year: 1900 })])
+    const p = prefs(liked, { filters: { languages: [], genres: [], providers: [], yearFrom: 2000 } })
+    await recommend('tv', p, 'en', 20, deps({ tv: src('tv', { byGenres, similar }) }))
+    expect(byGenres.mock.calls.map((c) => c[2])).toEqual([1, 2, 3])
+  })
+
+  it('extra rounds start at page 2 when the fallback already fetched page 1 with the same args', async () => {
+    const liked = [mk('movie', 'm', { genres: ['crime'] })]
+    const byGenres = vi.fn(async (_g: Genre[], _l: unknown, page: number) => [mk('tv', `n${page}`)])
+    await recommend('tv', prefs(liked), 'en', 20, deps({ tv: src('tv', { byGenres }) }))
+    expect(byGenres.mock.calls.map((c) => c[2])).toEqual([1, 2, 3, 4])
+  })
+
+  it('genre selected on tv does not filter artists', async () => {
+    const liked = [mk('artist', 'l', { genres: ['rock'] })]
+    const similar = vi.fn(async () => [mk('artist', 'a', { genres: ['rock'] }), mk('artist', 'b', { genres: ['pop'] })])
+    const p = prefs(liked, { filters: { languages: [], genres: ['drama'], providers: [] } })
+    const r = await recommend('artist', p, 'en', 2, deps({ artist: src('artist', { similar }) }))
+    expect(r.items.map((c) => c.item.key).sort()).toEqual(['artist:a', 'artist:b'])
+  })
+
+  it('year filter is ignored for artists and not sent to byGenres', async () => {
+    const byGenres = vi.fn(async (_g: Genre[], _l: unknown, _p: number, _f?: unknown) => [mk('artist', 'x')])
+    const liked = [mk('movie', 'm', { genres: ['crime'] })]
+    const p = prefs(liked, { filters: { languages: [], genres: [], providers: [], yearFrom: 2000, yearTo: 2010 } })
+    const r = await recommend('artist', p, 'en', 1, deps({ artist: src('artist', { byGenres }) }))
+    expect(r.items.map((c) => c.item.key)).toEqual(['artist:x'])
+  })
+
+  it('a liked artist whose similar() calls all fail rejects (per-type error)', async () => {
+    const similar = vi.fn(async () => { throw new Error('lastfm error 6') })
+    await expect(recommend('artist', prefs([mk('artist', 'l')]), 'en', 5, deps({ artist: src('artist', { similar }) }))).rejects.toThrow(/similar/)
+  })
+
   it('excludes liked and dismissed from fallback', async () => {
     const liked = [mk('movie', 'm', { genres: ['crime'] })]
     const byGenres = async () => [mk('tv', 'x'), mk('tv', 'd'), mk('movie', 'm')]
@@ -107,6 +144,15 @@ describe('recommendCross', () => {
     expect(tv.map((c) => c.item.key)).not.toContain('tv:t0')
     expect(tv[0].because).toEqual(['genre:crime'])
     expect(r.filter((c) => c.item.type === 'movie')).toHaveLength(0)
+  })
+
+  it('cross-section artists survive a year filter', async () => {
+    const liked = [mk('movie', 'm', { genres: ['rock'] }), mk('tv', 't', { genres: ['rock'] })]
+    const byGenres = vi.fn(async (_g: Genre[], _l: unknown, _p: number, _f?: unknown) => [mk('artist', 'a')])
+    const p = prefs(liked, { filters: { languages: [], genres: [], providers: [], yearFrom: 2000 } })
+    const r = await recommendCross(p, 'en', deps({ artist: src('artist', { byGenres }) }))
+    expect(r.map((c) => c.item.key)).toEqual(['artist:a'])
+    expect((byGenres.mock.calls[0][3] as { yearFrom?: number }).yearFrom).toBeUndefined()
   })
 
   it('cross respects language filter', async () => {

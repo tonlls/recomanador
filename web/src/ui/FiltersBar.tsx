@@ -2,18 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { listProviders } from '../api/tmdb'
-import { hasQuery } from '../domain/cross'
+import { genresFor, relevantGenres } from '../domain/cross'
 import { filterCapabilities } from '../domain/filters'
-import { genreQueries } from '../domain/genres'
-import type { Duration, Filters, Genre, MediaType, UiLang } from '../domain/types'
+import type { Duration, Filters, MediaType, UiLang } from '../domain/types'
 
 export const FILTER_LANGUAGES = ['ca', 'es', 'en', 'fr', 'it', 'de', 'pt', 'ja', 'ko'] as const
 const RATINGS = [5, 6, 7, 8]
 const DURATIONS: Duration[] = ['short', 'medium', 'long']
-
-export function genresFor(type: MediaType): Genre[] {
-  return (Object.keys(genreQueries) as Genre[]).filter((g) => hasQuery(g, type))
-}
 
 const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
@@ -67,8 +62,10 @@ export default function FiltersBar({ type, filters, onChange }: FiltersBarProps)
   const providers = useQuery({ queryKey: ['providers', lang], queryFn: () => listProviders(lang), staleTime: 24 * 3_600_000 })
   const num = (v: string): number | undefined => (v === '' ? undefined : Number(v))
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
+  const relevant = relevantGenres(type, filters.genres)
+  const yearOk = cap.has('yearFrom')
   const hasAny =
-    filters.languages.length > 0 || filters.genres.length > 0 || filters.providers.length > 0 ||
+    filters.languages.length > 0 || relevant.length > 0 || filters.providers.length > 0 ||
     filters.yearFrom !== undefined || filters.yearTo !== undefined || filters.minRating !== undefined || !!filters.duration
 
   return (
@@ -99,7 +96,7 @@ export default function FiltersBar({ type, filters, onChange }: FiltersBarProps)
       <details>
         <summary>
           {t('filters.genres')}
-          {filters.genres.length > 0 && ` (${filters.genres.length})`}
+          {relevant.length > 0 && ` (${relevant.length})`}
         </summary>
         <ul className="options">
           {genresFor(type).map((g) => (
@@ -140,7 +137,7 @@ export default function FiltersBar({ type, filters, onChange }: FiltersBarProps)
         {!providersOk && <p className="hint">{t('hints.providersOnlyTvMovie')}</p>}
       </fieldset>
 
-      <fieldset>
+      <fieldset disabled={!yearOk}>
         <legend>{t('filters.year')}</legend>
         <label>
           {t('filters.yearFrom')}{' '}
@@ -150,6 +147,7 @@ export default function FiltersBar({ type, filters, onChange }: FiltersBarProps)
           {t('filters.yearTo')}{' '}
           <YearInput value={filters.yearTo} onCommit={(yearTo) => set({ yearTo })} />
         </label>
+        {!yearOk && <p className="hint">{t('hints.yearOnlyTvMovie')}</p>}
       </fieldset>
 
       <label>

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Unauthorized, setOnUnauthorized } from '../api/client'
+import { Unauthorized, setOnUnauthorized, type UnauthorizedReason } from '../api/client'
 import type { Prefs, UiLang } from '../domain/types'
 import { initI18n } from '../i18n'
 import { loadPrefs, savePrefs } from '../state/prefs'
@@ -26,7 +26,7 @@ export default function App({ queryClient }: { queryClient?: QueryClient } = {})
     initI18n(p.uiLang)
     return p
   })
-  const [expired, setExpired] = useState(false)
+  const [accessError, setAccessError] = useState<UnauthorizedReason | undefined>()
   const { t } = useTranslation()
 
   const updatePrefs = (next: Prefs) => {
@@ -35,8 +35,8 @@ export default function App({ queryClient }: { queryClient?: QueryClient } = {})
   }
 
   useEffect(() => {
-    setOnUnauthorized(() => {
-      setExpired(true)
+    setOnUnauthorized((reason) => {
+      setAccessError(reason)
       setPrefs(loadPrefs())
     })
     return () => setOnUnauthorized(() => {})
@@ -55,9 +55,9 @@ export default function App({ queryClient }: { queryClient?: QueryClient } = {})
   if (!prefs.accessCode) {
     body = (
       <AccessGate
-        expired={expired}
+        error={accessError}
         onSubmit={(accessCode) => {
-          setExpired(false)
+          setAccessError(undefined)
           updatePrefs({ ...prefs, accessCode })
         }}
       />

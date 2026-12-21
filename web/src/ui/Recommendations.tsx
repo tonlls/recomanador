@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { relevantGenres } from '../domain/cross'
 import { filterCapabilities } from '../domain/filters'
 import { recommend, recommendCross } from '../domain/recommend'
 import type { Candidate, Filters, Item, MediaType, Prefs, UiLang } from '../domain/types'
@@ -31,9 +32,9 @@ function activeFilterLabels(type: MediaType, f: Filters, t: (k: string) => strin
   const cap = filterCapabilities[type]
   const out: string[] = []
   if (f.languages.length) out.push(t('filters.languages'))
-  if (f.genres.length) out.push(t('filters.genres'))
+  if (relevantGenres(type, f.genres).length) out.push(t('filters.genres'))
   if (f.providers.length && cap.has('providers')) out.push(t('filters.providers'))
-  if (f.yearFrom !== undefined || f.yearTo !== undefined) out.push(t('filters.year'))
+  if (cap.has('yearFrom') && (f.yearFrom !== undefined || f.yearTo !== undefined)) out.push(t('filters.year'))
   if (f.minRating !== undefined && cap.has('minRating')) out.push(t('filters.minRating'))
   if (f.duration && cap.has('duration')) out.push(t('filters.duration'))
   return out
@@ -43,7 +44,8 @@ function activeFilterLabels(type: MediaType, f: Filters, t: (k: string) => strin
 function normalizeFilters(type: MediaType, f: Filters): Filters {
   const cap = filterCapabilities[type]
   return {
-    languages: f.languages, genres: f.genres, yearFrom: f.yearFrom, yearTo: f.yearTo,
+    languages: f.languages, genres: relevantGenres(type, f.genres),
+    yearFrom: cap.has('yearFrom') ? f.yearFrom : undefined, yearTo: cap.has('yearTo') ? f.yearTo : undefined,
     providers: cap.has('providers') ? f.providers : [],
     minRating: cap.has('minRating') ? f.minRating : undefined,
     duration: cap.has('duration') ? f.duration : undefined,
@@ -99,7 +101,7 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
     </ul>
   )
 
-  const hidden = new Set(prefs.dismissed)
+  const hidden = new Set([...prefs.dismissed, ...likedKeys])
   const shown = rec.data ? rec.data.items.filter((c) => !hidden.has(c.item.key)) : []
   const crossShown = (cross.data ?? []).filter((c) => !hidden.has(c.item.key))
   let body

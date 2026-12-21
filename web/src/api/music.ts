@@ -8,8 +8,15 @@ type OneOrMany<T> = T | T[] | undefined
 const arr = <T,>(v: OneOrMany<T>): T[] => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v])
 
 const LIMIT = 20
-const lfm = <T,>(method: string, params: Record<string, string | number | undefined> = {}) =>
-  apiGet<T>('/api/lastfm', { method, ...params })
+/** Last.fm answers errors with HTTP 200 and an `{error, message}` body: surface them as failures. */
+async function lfm<T>(method: string, params: Record<string, string | number | undefined> = {}): Promise<T> {
+  const r = await apiGet<T>('/api/lastfm', { method, ...params })
+  if (r && typeof r === 'object' && 'error' in r) {
+    const b = r as { error: unknown; message?: unknown }
+    throw new Error(`Last.fm error ${String(b.error)}${b.message ? `: ${String(b.message)}` : ''}`)
+  }
+  return r
+}
 
 /**
  * Popularity: log10(listeners)/7 clamped to 0-1 (10M listeners = 1). When Last.fm

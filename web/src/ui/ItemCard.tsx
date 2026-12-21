@@ -23,6 +23,8 @@ function Cover({ item }: { item: Item }) {
   )
 }
 
+const MAX_GENRES = 3
+
 function Meta({ item }: { item: Item }) {
   const { t } = useTranslation()
   const bits: string[] = []
@@ -30,7 +32,14 @@ function Meta({ item }: { item: Item }) {
   if (item.seasons) bits.push(t('rec.seasons', { count: item.seasons }))
   if (item.durationMin) bits.push(t('rec.minutes', { count: item.durationMin }))
   if (item.rating !== undefined) bits.push(`★ ${item.rating.toFixed(1)}`)
-  return bits.length ? <p className="tile__meta">{bits.join(' · ')}</p> : null
+  const genres = item.genres.slice(0, MAX_GENRES).map((g) => t(`genres.${g}`))
+  if (!bits.length && !genres.length) return null
+  return (
+    <>
+      {bits.length > 0 && <p className="tile__meta">{bits.join(' · ')}</p>}
+      {genres.length > 0 && <p className="tile__genres">{genres.join(', ')}</p>}
+    </>
+  )
 }
 
 export default function ItemCard({ item, selected, onToggle, onLike, onDismiss, because }: ItemCardProps) {

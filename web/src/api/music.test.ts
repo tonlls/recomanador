@@ -25,6 +25,11 @@ function route(opts: { tags: unknown; dz: unknown }) {
 beforeEach(() => { get.mockReset() })
 
 describe('artistSource', () => {
+  it('lastfm error body throws', async () => {
+    get.mockResolvedValue({ error: 6, message: 'Artist not found' })
+    await expect(artistSource.similar(muse, 'ca')).rejects.toThrow(/Last\.fm error 6/)
+  })
+
   it('lastfm single-object response is treated as array', async () => {
     route({ tags, dz: dzSearch })
     const res = await artistSource.similar(muse, 'ca')

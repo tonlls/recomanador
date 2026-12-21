@@ -24,18 +24,35 @@ afterEach(() => vi.unstubAllGlobals())
 describe('App', () => {
   it('access gate stores code and proceeds; unauthorized event returns to gate', async () => {
     const user = userEvent.setup()
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401 })))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })))
     renderWithClient(<App />, freshClient())
     await user.type(screen.getByLabelText("Codi d'accés"), 'sesam')
     await user.click(screen.getByRole('button', { name: 'Entra' }))
     expect(await screen.findByRole('heading', { name: 'Sèries' })).toBeTruthy()
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).accessCode).toBe('sesam')
+    await act(async () => {
+      await apiGet('/ok')
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401 })))
 
     await act(async () => {
       await apiGet('/anything').catch(() => {})
     })
     expect(await screen.findByText("El codi d'accés ha deixat de ser vàlid. Introdueix-lo de nou.")).toBeTruthy()
     expect(loadPrefs().accessCode).toBeUndefined()
+  })
+
+  it('401 on a code that never worked shows access.invalid', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 401 })))
+    renderWithClient(<App />, freshClient())
+    await user.type(screen.getByLabelText("Codi d'accés"), 'wrong')
+    await user.click(screen.getByRole('button', { name: 'Entra' }))
+    await act(async () => {
+      await apiGet('/anything').catch(() => {})
+    })
+    expect(await screen.findByText(/no és correcte/)).toBeTruthy()
+    expect(screen.queryByText(/ha deixat de ser vàlid/)).toBeNull()
   })
 
   it('language selector switches UI text', async () => {

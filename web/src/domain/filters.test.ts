@@ -25,6 +25,14 @@ describe('applyFilters', () => {
     const prov = (k: string) => (k === 'tv:a' ? [8] : k === 'tv:b' ? [] : undefined)
     expect(keys(applyFilters(c, F({ providers: [8] }), prov))).toEqual(['tv:a'])
   })
+  it('year filter ignored for artist and podcast', () => {
+    const c = [mk('artist', 'a'), mk('podcast', 'p'), mk('tv', 't', { year: 1990 }), mk('tv', 'u', { year: 2010 })]
+    expect(keys(applyFilters(c, F({ yearFrom: 2000, yearTo: 2020 }), none))).toEqual(['artist:a', 'podcast:p', 'tv:u'])
+  })
+  it('genre selected on tv does not filter artists', () => {
+    const c = [mk('artist', 'a', { genres: ['rock'] }), mk('tv', 'x', { genres: ['comedy'] }), mk('tv', 'y', { genres: ['drama'] })]
+    expect(keys(applyFilters(c, F({ genres: ['drama'] }), none))).toEqual(['artist:a', 'tv:y'])
+  })
   it('durationBucket thresholds 89/90/120/121 minutes', () => {
     const b = (m: number) => durationBucket(mk('movie', 'x', { durationMin: m }).item)
     expect([b(89), b(90), b(120), b(121)]).toEqual(['short', 'medium', 'medium', 'long'])

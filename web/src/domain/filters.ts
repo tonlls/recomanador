@@ -1,9 +1,11 @@
+import { relevantGenres } from './cross'
 import type { Candidate, Duration, Filters, Item, MediaType } from './types'
 
-const ALL: (keyof Filters)[] = ['languages', 'genres', 'yearFrom', 'yearTo']
+const ALL: (keyof Filters)[] = ['languages', 'genres']
+const YEARS: (keyof Filters)[] = ['yearFrom', 'yearTo']
 export const filterCapabilities: Record<MediaType, Set<keyof Filters>> = {
-  tv: new Set<keyof Filters>([...ALL, 'providers', 'minRating', 'duration']),
-  movie: new Set<keyof Filters>([...ALL, 'providers', 'minRating', 'duration']),
+  tv: new Set<keyof Filters>([...ALL, ...YEARS, 'providers', 'minRating', 'duration']),
+  movie: new Set<keyof Filters>([...ALL, ...YEARS, 'providers', 'minRating', 'duration']),
   artist: new Set<keyof Filters>(ALL),
   podcast: new Set<keyof Filters>([...ALL, 'duration']),
 }
@@ -36,9 +38,10 @@ export function applyFilters(
   return cands.filter(({ item }) => {
     const cap = filterCapabilities[item.type]
     if (f.languages.length && cap.has('languages') && !(item.language && f.languages.includes(item.language))) return false
-    if (f.genres.length && cap.has('genres') && !item.genres.some((g) => f.genres.includes(g))) return false
-    if (f.yearFrom !== undefined && (item.year === undefined || item.year < f.yearFrom)) return false
-    if (f.yearTo !== undefined && (item.year === undefined || item.year > f.yearTo)) return false
+    const genres = cap.has('genres') ? relevantGenres(item.type, f.genres) : []
+    if (genres.length && !item.genres.some((g) => genres.includes(g))) return false
+    if (f.yearFrom !== undefined && cap.has('yearFrom') && (item.year === undefined || item.year < f.yearFrom)) return false
+    if (f.yearTo !== undefined && cap.has('yearTo') && (item.year === undefined || item.year > f.yearTo)) return false
     if (f.minRating !== undefined && cap.has('minRating') && (item.rating === undefined || item.rating < f.minRating)) return false
     if (f.duration && cap.has('duration') && durationBucket(item) !== f.duration) return false
     if (f.providers.length && cap.has('providers')) {

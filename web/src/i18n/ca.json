@@ -25,7 +25,8 @@
     "stepLanguage": "Idioma de la interfície",
     "stepTypes": "Què vols descobrir?",
     "stepTastes": "Què t'agrada?",
-    "tastesHint": "Cerca i afegeix almenys {{count}} gustos.",
+    "tastesHint_one": "Cerca i afegeix almenys {{count}} gust.",
+    "tastesHint_other": "Cerca i afegeix almenys {{count}} gustos.",
     "search": "Cerca per títol o nom",
     "noResults": "Cap resultat",
     "selected": "Seleccionats",
@@ -150,6 +151,7 @@
   },
   "hints": {
     "musicLanguageApprox": "L'idioma dels artistes és aproximat, perquè es dedueix de les etiquetes.",
-    "providersOnlyTvMovie": "Les plataformes només s'apliquen a sèries i pel·lícules."
+    "providersOnlyTvMovie": "Les plataformes només s'apliquen a sèries i pel·lícules.",
+    "yearOnlyTvMovie": "El filtre d'any només s'aplica a sèries i pel·lícules."
   }
 }

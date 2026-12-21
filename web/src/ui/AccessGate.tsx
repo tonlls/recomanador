@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export default function AccessGate({ expired, onSubmit }: { expired?: boolean; onSubmit: (code: string) => void }) {
+export default function AccessGate({ error, onSubmit }: { error?: 'invalid' | 'expired'; onSubmit: (code: string) => void }) {
   const { t } = useTranslation()
   const [code, setCode] = useState('')
   const submit = (e: FormEvent) => {
@@ -12,9 +12,9 @@ export default function AccessGate({ expired, onSubmit }: { expired?: boolean; o
     <form className="gate" onSubmit={submit}>
       <h2>{t('access.title')}</h2>
       <p>{t('access.description')}</p>
-      {expired && (
+      {error && (
         <p role="alert" className="notice">
-          {t('access.expired')}
+          {t(error === 'invalid' ? 'access.invalid' : 'access.expired')}
         </p>
       )}
       <label>

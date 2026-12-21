@@ -174,6 +174,48 @@ describe('Recommendations', () => {
     expect(screen.getByText('Rec tv 2')).toBeTruthy()
   })
 
+  it('liked item disappears from the visible list immediately', async () => {
+    const user = userEvent.setup()
+    renderWithClient(<Harness initial={base()} />)
+    const tile = (await screen.findByText('Rec tv 1')).closest('li')!
+    recMock.mockImplementation(() => new Promise(() => {}))
+    await user.click(within(tile).getByRole('button', { name: "M'agrada" }))
+    expect(screen.queryByText('Rec tv 1')).toBeNull()
+    expect(screen.getByText('Rec tv 2')).toBeTruthy()
+  })
+
+  it('empty state ignores year and foreign genres on artists', async () => {
+    const user = userEvent.setup()
+    recMock.mockResolvedValue({ items: [], exhausted: true })
+    const p = base({ filters: { languages: [], genres: ['drama'], providers: [], yearFrom: 2000 } })
+    renderWithClient(<Harness initial={p} />)
+    const tv = await screen.findByRole('list', { name: 'Filtres actius' })
+    expect(within(tv).getByText('Any')).toBeTruthy()
+    expect(within(tv).getByText('Gèneres')).toBeTruthy()
+    await user.click(screen.getByRole('tab', { name: 'Artistes' }))
+    await waitFor(() => expect(screen.getByText('Cap resultat').closest('div')).toBeTruthy())
+    expect(screen.queryByRole('list', { name: 'Filtres actius' })).toBeNull()
+  })
+
+  it('year fieldset is disabled on artist and podcast tabs', async () => {
+    const user = userEvent.setup()
+    renderWithClient(<Harness initial={base()} />)
+    await screen.findByText('Rec tv 1')
+    expect(screen.getByLabelText('Des de').matches(':disabled')).toBe(false)
+    await user.click(screen.getByRole('tab', { name: 'Artistes' }))
+    await waitFor(() => expect(screen.getByLabelText('Des de').matches(':disabled')).toBe(true))
+  })
+
+  it('genre badge counts only genres relevant to the tab', async () => {
+    const user = userEvent.setup()
+    const p = base({ filters: { languages: [], genres: ['drama', 'comedy', 'rock'], providers: [] } })
+    renderWithClient(<Harness initial={p} />)
+    await screen.findByText('Rec tv 1')
+    expect(screen.getByText('Gèneres (2)')).toBeTruthy()
+    await user.click(screen.getByRole('tab', { name: 'Artistes' }))
+    await waitFor(() => expect(screen.getByText('Gèneres (1)')).toBeTruthy())
+  })
+
   it('switching tabs shows loading, not previous tab items', async () => {
     const user = userEvent.setup()
     renderWithClient(<Harness initial={base()} />)

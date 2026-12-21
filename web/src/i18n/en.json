@@ -25,7 +25,8 @@
     "stepLanguage": "Interface language",
     "stepTypes": "What do you want to discover?",
     "stepTastes": "What do you like?",
-    "tastesHint": "Search and add at least {{count}} tastes.",
+    "tastesHint_one": "Search and add at least {{count}} taste.",
+    "tastesHint_other": "Search and add at least {{count}} tastes.",
     "search": "Search by title or name",
     "noResults": "No results",
     "selected": "Selected",
@@ -150,6 +151,7 @@
   },
   "hints": {
     "musicLanguageApprox": "Artist language is approximate, as it is inferred from tags.",
-    "providersOnlyTvMovie": "Platforms only apply to TV shows and movies."
+    "providersOnlyTvMovie": "Platforms only apply to TV shows and movies.",
+    "yearOnlyTvMovie": "The year filter only applies to series and movies."
   }
 }

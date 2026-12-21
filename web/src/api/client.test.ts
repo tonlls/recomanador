@@ -56,6 +56,21 @@ describe('apiGet', () => {
     expect(p.dismissed).toEqual(['a'])
   })
 
+  it('401 on a never-verified code reports invalid; after a success reports expired', async () => {
+    const cb = vi.fn()
+    setOnUnauthorized(cb)
+    savePrefs({ ...defaultPrefs(), accessCode: 'wrong' })
+    fetchMock.mockImplementation(async () => new Response('no', { status: 401 }))
+    await apiGet('/api/a').catch(() => {})
+    expect(cb).toHaveBeenLastCalledWith('invalid')
+    savePrefs({ ...defaultPrefs(), accessCode: 'good' })
+    fetchMock.mockImplementation(async () => ok({}))
+    await apiGet('/api/a')
+    fetchMock.mockImplementation(async () => new Response('no', { status: 401 }))
+    await apiGet('/api/a').catch(() => {})
+    expect(cb).toHaveBeenLastCalledWith('expired')
+  })
+
   it('saving a new access code re-arms the unauthorized callback', async () => {
     savePrefs({ ...defaultPrefs(), accessCode: 'bad' })
     const cb = vi.fn()

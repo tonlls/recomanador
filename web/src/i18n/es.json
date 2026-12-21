@@ -25,7 +25,8 @@
     "stepLanguage": "Idioma de la interfaz",
     "stepTypes": "¿Qué quieres descubrir?",
     "stepTastes": "¿Qué te gusta?",
-    "tastesHint": "Busca y añade al menos {{count}} gustos.",
+    "tastesHint_one": "Busca y añade al menos {{count}} gusto.",
+    "tastesHint_other": "Busca y añade al menos {{count}} gustos.",
     "search": "Busca por título o nombre",
     "noResults": "Sin resultados",
     "selected": "Seleccionados",
@@ -150,6 +151,7 @@
   },
   "hints": {
     "musicLanguageApprox": "El idioma de los artistas es aproximado, porque se deduce de las etiquetas.",
-    "providersOnlyTvMovie": "Las plataformas solo se aplican a series y películas."
+    "providersOnlyTvMovie": "Las plataformas solo se aplican a series y películas.",
+    "yearOnlyTvMovie": "El filtro de año solo se aplica a series y películas."
   }
 }
