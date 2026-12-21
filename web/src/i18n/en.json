@@ -1,0 +1,138 @@
+{
+  "app": {
+    "title": "Recommender"
+  },
+  "types": {
+    "tv": "TV shows",
+    "movie": "Movies",
+    "artist": "Artists",
+    "podcast": "Podcasts"
+  },
+  "access": {
+    "title": "Access code",
+    "description": "Enter the access code to continue.",
+    "placeholder": "Access code",
+    "submit": "Enter",
+    "invalid": "The access code is incorrect. Please try again.",
+    "expired": "The access code is no longer valid. Please enter it again."
+  },
+  "onboarding": {
+    "welcome": "Welcome to the Recommender",
+    "intro": "Tell us what you like and we will recommend new things.",
+    "stepLanguage": "Interface language",
+    "stepTypes": "What do you want to discover?",
+    "stepTastes": "What do you like?",
+    "tastesHint": "Search and add at least {{count}} tastes.",
+    "search": "Search by title or name",
+    "noResults": "No results",
+    "selected": "Selected",
+    "remove": "Remove"
+  },
+  "filters": {
+    "title": "Filters",
+    "languages": "Original language",
+    "genres": "Genres",
+    "providers": "Platforms",
+    "year": "Year",
+    "yearFrom": "From",
+    "yearTo": "To",
+    "minRating": "Minimum rating",
+    "duration": "Duration",
+    "clear": "Clear filters",
+    "any": "Any"
+  },
+  "duration": {
+    "short": "Short",
+    "medium": "Medium",
+    "long": "Long"
+  },
+  "genres": {
+    "action": "Action",
+    "adventure": "Adventure",
+    "animation": "Animation",
+    "comedy": "Comedy",
+    "crime": "Crime",
+    "documentary": "Documentary",
+    "drama": "Drama",
+    "family": "Family",
+    "fantasy": "Fantasy",
+    "history": "History",
+    "horror": "Horror",
+    "music": "Music",
+    "mystery": "Mystery",
+    "romance": "Romance",
+    "scifi": "Sci-fi",
+    "thriller": "Thriller",
+    "war": "War",
+    "western": "Western",
+    "science": "Science",
+    "society": "Society",
+    "tech": "Technology",
+    "business": "Business",
+    "sports": "Sports",
+    "news": "News",
+    "religion": "Religion",
+    "health": "Health",
+    "education": "Education",
+    "rock": "Rock",
+    "pop": "Pop",
+    "hiphop": "Hip-hop",
+    "electronic": "Electronic",
+    "jazz": "Jazz",
+    "classical": "Classical",
+    "folk": "Folk",
+    "metal": "Metal",
+    "indie": "Indie",
+    "latin": "Latin",
+    "rnb": "R&B",
+    "soundtrack": "Soundtrack"
+  },
+  "lang": {
+    "ca": "Catalan",
+    "es": "Spanish",
+    "en": "English",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "pt": "Portuguese",
+    "ja": "Japanese",
+    "ko": "Korean"
+  },
+  "rec": {
+    "title": "Recommendations",
+    "because": "Because you like {{titles}}",
+    "alsoLike": "You may also like",
+    "loadMore": "Show more",
+    "year": "Year: {{year}}",
+    "rating": "Rating: {{rating}}",
+    "seasons": "{{count}} seasons",
+    "minutes": "{{count}} min",
+    "listen": "Listen",
+    "open": "Open",
+    "noImage": "No image"
+  },
+  "actions": {
+    "like": "Like",
+    "dismiss": "Dismiss",
+    "retry": "Try again",
+    "editTastes": "Edit tastes",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "finish": "Finish"
+  },
+  "empty": {
+    "title": "No results",
+    "withFilters": "No recommendation matches the active filters. Try removing some:",
+    "noTastes": "Add some tastes to get recommendations."
+  },
+  "errors": {
+    "generic": "Something went wrong.",
+    "type": "Could not load {{type}} recommendations.",
+    "network": "Network error. Check your connection."
+  },
+  "hints": {
+    "musicLanguageApprox": "Artist language is approximate, as it is inferred from tags.",
+    "providersOnlyTvMovie": "Platforms only apply to TV shows and movies."
+  }
+}

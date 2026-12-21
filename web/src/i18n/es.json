@@ -1,0 +1,138 @@
+{
+  "app": {
+    "title": "Recomendador"
+  },
+  "types": {
+    "tv": "Series",
+    "movie": "Películas",
+    "artist": "Artistas",
+    "podcast": "Podcasts"
+  },
+  "access": {
+    "title": "Código de acceso",
+    "description": "Introduce el código de acceso para continuar.",
+    "placeholder": "Código de acceso",
+    "submit": "Entrar",
+    "invalid": "El código de acceso no es correcto. Inténtalo de nuevo.",
+    "expired": "El código de acceso ya no es válido. Introdúcelo de nuevo."
+  },
+  "onboarding": {
+    "welcome": "Bienvenido al Recomendador",
+    "intro": "Dinos qué te gusta y te recomendaremos cosas nuevas.",
+    "stepLanguage": "Idioma de la interfaz",
+    "stepTypes": "¿Qué quieres descubrir?",
+    "stepTastes": "¿Qué te gusta?",
+    "tastesHint": "Busca y añade al menos {{count}} gustos.",
+    "search": "Busca por título o nombre",
+    "noResults": "Sin resultados",
+    "selected": "Seleccionados",
+    "remove": "Quitar"
+  },
+  "filters": {
+    "title": "Filtros",
+    "languages": "Idioma original",
+    "genres": "Géneros",
+    "providers": "Plataformas",
+    "year": "Año",
+    "yearFrom": "Desde",
+    "yearTo": "Hasta",
+    "minRating": "Nota mínima",
+    "duration": "Duración",
+    "clear": "Quitar los filtros",
+    "any": "Cualquiera"
+  },
+  "duration": {
+    "short": "Corta",
+    "medium": "Media",
+    "long": "Larga"
+  },
+  "genres": {
+    "action": "Acción",
+    "adventure": "Aventuras",
+    "animation": "Animación",
+    "comedy": "Comedia",
+    "crime": "Crimen",
+    "documentary": "Documental",
+    "drama": "Drama",
+    "family": "Familiar",
+    "fantasy": "Fantasía",
+    "history": "Historia",
+    "horror": "Terror",
+    "music": "Música",
+    "mystery": "Misterio",
+    "romance": "Romance",
+    "scifi": "Ciencia ficción",
+    "thriller": "Thriller",
+    "war": "Bélica",
+    "western": "Western",
+    "science": "Ciencia",
+    "society": "Sociedad",
+    "tech": "Tecnología",
+    "business": "Negocios",
+    "sports": "Deportes",
+    "news": "Actualidad",
+    "religion": "Religión",
+    "health": "Salud",
+    "education": "Educación",
+    "rock": "Rock",
+    "pop": "Pop",
+    "hiphop": "Hip-hop",
+    "electronic": "Electrónica",
+    "jazz": "Jazz",
+    "classical": "Clásica",
+    "folk": "Folk",
+    "metal": "Metal",
+    "indie": "Indie",
+    "latin": "Latina",
+    "rnb": "R&B",
+    "soundtrack": "Banda sonora"
+  },
+  "lang": {
+    "ca": "Catalán",
+    "es": "Castellano",
+    "en": "Inglés",
+    "fr": "Francés",
+    "de": "Alemán",
+    "it": "Italiano",
+    "pt": "Portugués",
+    "ja": "Japonés",
+    "ko": "Coreano"
+  },
+  "rec": {
+    "title": "Recomendaciones",
+    "because": "Porque te gusta {{titles}}",
+    "alsoLike": "También te puede gustar",
+    "loadMore": "Mostrar más",
+    "year": "Año: {{year}}",
+    "rating": "Nota: {{rating}}",
+    "seasons": "{{count}} temporadas",
+    "minutes": "{{count}} min",
+    "listen": "Escuchar",
+    "open": "Abrir",
+    "noImage": "Sin imagen"
+  },
+  "actions": {
+    "like": "Me gusta",
+    "dismiss": "Descartar",
+    "retry": "Reintentar",
+    "editTastes": "Editar gustos",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "skip": "Omitir",
+    "finish": "Terminar"
+  },
+  "empty": {
+    "title": "Sin resultados",
+    "withFilters": "Ninguna recomendación cumple los filtros activos. Prueba a quitar alguno:",
+    "noTastes": "Añade algunos gustos para recibir recomendaciones."
+  },
+  "errors": {
+    "generic": "Algo ha fallado.",
+    "type": "No se han podido cargar las recomendaciones de {{type}}.",
+    "network": "Error de red. Comprueba la conexión."
+  },
+  "hints": {
+    "musicLanguageApprox": "El idioma de los artistas es aproximado, porque se deduce de las etiquetas.",
+    "providersOnlyTvMovie": "Las plataformas solo se aplican a series y películas."
+  }
+}

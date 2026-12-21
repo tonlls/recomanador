@@ -1,0 +1,138 @@
+{
+  "app": {
+    "title": "Recomanador"
+  },
+  "types": {
+    "tv": "Sèries",
+    "movie": "Pel·lícules",
+    "artist": "Artistes",
+    "podcast": "Podcasts"
+  },
+  "access": {
+    "title": "Codi d'accés",
+    "description": "Introdueix el codi d'accés per continuar.",
+    "placeholder": "Codi d'accés",
+    "submit": "Entra",
+    "invalid": "El codi d'accés no és correcte. Torna-ho a provar.",
+    "expired": "El codi d'accés ha deixat de ser vàlid. Introdueix-lo de nou."
+  },
+  "onboarding": {
+    "welcome": "Benvingut al Recomanador",
+    "intro": "Digues-nos què t'agrada i et recomanarem coses noves.",
+    "stepLanguage": "Idioma de la interfície",
+    "stepTypes": "Què vols descobrir?",
+    "stepTastes": "Què t'agrada?",
+    "tastesHint": "Cerca i afegeix almenys {{count}} gustos.",
+    "search": "Cerca per títol o nom",
+    "noResults": "Cap resultat",
+    "selected": "Seleccionats",
+    "remove": "Treu"
+  },
+  "filters": {
+    "title": "Filtres",
+    "languages": "Idioma original",
+    "genres": "Gèneres",
+    "providers": "Plataformes",
+    "year": "Any",
+    "yearFrom": "Des de",
+    "yearTo": "Fins a",
+    "minRating": "Nota mínima",
+    "duration": "Durada",
+    "clear": "Treu els filtres",
+    "any": "Qualsevol"
+  },
+  "duration": {
+    "short": "Curta",
+    "medium": "Mitjana",
+    "long": "Llarga"
+  },
+  "genres": {
+    "action": "Acció",
+    "adventure": "Aventures",
+    "animation": "Animació",
+    "comedy": "Comèdia",
+    "crime": "Crim",
+    "documentary": "Documental",
+    "drama": "Drama",
+    "family": "Familiar",
+    "fantasy": "Fantasia",
+    "history": "Història",
+    "horror": "Terror",
+    "music": "Música",
+    "mystery": "Misteri",
+    "romance": "Romàntica",
+    "scifi": "Ciència-ficció",
+    "thriller": "Thriller",
+    "war": "Bèl·lica",
+    "western": "Western",
+    "science": "Ciència",
+    "society": "Societat",
+    "tech": "Tecnologia",
+    "business": "Negocis",
+    "sports": "Esports",
+    "news": "Actualitat",
+    "religion": "Religió",
+    "health": "Salut",
+    "education": "Educació",
+    "rock": "Rock",
+    "pop": "Pop",
+    "hiphop": "Hip-hop",
+    "electronic": "Electrònica",
+    "jazz": "Jazz",
+    "classical": "Clàssica",
+    "folk": "Folk",
+    "metal": "Metal",
+    "indie": "Indie",
+    "latin": "Llatina",
+    "rnb": "R&B",
+    "soundtrack": "Banda sonora"
+  },
+  "lang": {
+    "ca": "Català",
+    "es": "Castellà",
+    "en": "Anglès",
+    "fr": "Francès",
+    "de": "Alemany",
+    "it": "Italià",
+    "pt": "Portuguès",
+    "ja": "Japonès",
+    "ko": "Coreà"
+  },
+  "rec": {
+    "title": "Recomanacions",
+    "because": "Perquè t'agrada {{titles}}",
+    "alsoLike": "També et pot agradar",
+    "loadMore": "Mostra'n més",
+    "year": "Any: {{year}}",
+    "rating": "Nota: {{rating}}",
+    "seasons": "{{count}} temporades",
+    "minutes": "{{count}} min",
+    "listen": "Escolta",
+    "open": "Obre",
+    "noImage": "Sense imatge"
+  },
+  "actions": {
+    "like": "M'agrada",
+    "dismiss": "Descarta",
+    "retry": "Torna-ho a provar",
+    "editTastes": "Edita els gustos",
+    "next": "Següent",
+    "back": "Enrere",
+    "skip": "Omet",
+    "finish": "Acaba"
+  },
+  "empty": {
+    "title": "Cap resultat",
+    "withFilters": "Cap recomanació compleix els filtres actius. Prova de treure'n algun:",
+    "noTastes": "Afegeix alguns gustos per rebre recomanacions."
+  },
+  "errors": {
+    "generic": "Alguna cosa ha fallat.",
+    "type": "No s'han pogut carregar les recomanacions de {{type}}.",
+    "network": "Error de xarxa. Comprova la connexió."
+  },
+  "hints": {
+    "musicLanguageApprox": "L'idioma dels artistes és aproximat, perquè es dedueix de les etiquetes.",
+    "providersOnlyTvMovie": "Les plataformes només s'apliquen a sèries i pel·lícules."
+  }
+}
