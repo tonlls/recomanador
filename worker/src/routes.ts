@@ -26,7 +26,7 @@ const DEEZER_PREFIXES = ['search/artist', 'artist/'];
 const PODCAST_PREFIXES = ['search/byterm', 'podcasts/trending', 'podcasts/byfeedid', 'episodes/byfeedid'];
 
 function safePath(p: string): boolean {
-  return p.length > 0 && !p.split('/').some((s) => s === '..' || s === '.') && !p.includes('\\') && !p.includes('//');
+  return p.length > 0 && !p.includes('%') && !p.split('/').some((s) => s === '..' || s === '.') && !p.includes('\\') && !p.includes('//');
 }
 
 function allowed(p: string, prefixes: string[]): boolean {
@@ -53,6 +53,7 @@ export function resolveRoute(url: URL, env: Env): Resolved | null {
       };
     case 'lastfm': {
       if (rest !== '') return null;
+      if (url.searchParams.getAll('method').length !== 1) return null;
       const method = url.searchParams.get('method');
       if (!method || !LASTFM_METHODS.has(method)) return null;
       const params = new URLSearchParams(url.searchParams);

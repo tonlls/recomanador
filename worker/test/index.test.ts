@@ -99,6 +99,52 @@ describe('routing', () => {
   });
 });
 
+describe('hardening', () => {
+  it('duplicate lastfm method param is rejected', async () => {
+    const res = await SELF.fetch(`${BASE}/api/lastfm?method=artist.search&method=user.getInfo`, { headers: auth });
+    expect(res.status).toBe(404);
+  });
+
+  it('percent-encoded traversal is rejected', async () => {
+    for (const p of [
+      '/api/tmdb/search/..%2f..%2faccount/x',
+      '/api/tmdb/search/%2e%2e/account',
+      '/api/tmdb/search/..%5caccount',
+      '/api/deezer/artist/..%2fuser/1',
+    ]) {
+      const res = await SELF.fetch(`${BASE}${p}`, { headers: auth });
+      expect(res.status, p).toBe(404);
+    }
+  });
+
+  it('lastfm 200 error body is not cached', async () => {
+    const q = '/api/lastfm?method=artist.getInfo&artist=err-case';
+    const mock = () =>
+      fetchMock
+        .get('https://ws.audioscrobbler.com')
+        .intercept({ path: (p) => p.includes('err-case'), method: 'GET' });
+    mock().reply(200, { error: 6, message: 'not found' });
+    const a = await SELF.fetch(`${BASE}${q}`, { headers: auth });
+    expect(a.status).toBe(200);
+    await a.text();
+    mock().reply(200, { artist: {} });
+    const b = await SELF.fetch(`${BASE}${q}`, { headers: auth });
+    expect(await b.json()).toEqual({ artist: {} });
+  });
+
+  it('hits and misses send the same short Cache-Control', async () => {
+    fetchMock
+      .get('https://api.deezer.com')
+      .intercept({ path: '/artist/cc', method: 'GET' })
+      .reply(200, { ok: 1 });
+    const a = await SELF.fetch(`${BASE}/api/deezer/artist/cc`, { headers: auth });
+    await a.text();
+    const b = await SELF.fetch(`${BASE}/api/deezer/artist/cc`, { headers: auth });
+    expect(a.headers.get('Cache-Control')).toBe('max-age=300');
+    expect(b.headers.get('Cache-Control')).toBe('max-age=300');
+  });
+});
+
 describe('podcastindex', () => {
   it('podcastindex headers: Authorization == sha1(key+secret+date)', async () => {
     const h = await podcastIndexHeaders('k', 's', 1700000000);

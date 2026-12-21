@@ -1,7 +1,9 @@
 import { podcastIndexHeaders } from './podcastindex';
 import { resolveRoute, type Env } from './routes';
 
-const CACHE_SECONDS = 86400;
+const CACHE_SECONDS = 86400; // edge cache TTL
+const BROWSER_SECONDS = 300; // short, so rotating the access code takes effect quickly
+const CLIENT_CACHE = `max-age=${BROWSER_SECONDS}`;
 
 function allowedOrigin(req: Request, env: Env): string | null {
   const origin = req.headers.get('Origin');
@@ -43,6 +45,17 @@ async function codeMatches(given: string | null, expected: string): Promise<bool
   return diff === 0;
 }
 
+/** Some APIs (Last.fm) report errors with HTTP 200 and a top-level `error` key. */
+function hasTopLevelError(body: ArrayBuffer, contentType: string): boolean {
+  if (!contentType.includes('json')) return false;
+  try {
+    const j = JSON.parse(new TextDecoder().decode(body));
+    return typeof j === 'object' && j !== null && !Array.isArray(j) && 'error' in j;
+  } catch {
+    return false;
+  }
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const origin = allowedOrigin(req, env);
@@ -65,7 +78,10 @@ export default {
     const cache = (caches as unknown as { default: Cache }).default;
 
     const hit = await cache.match(cacheKey);
-    if (hit) return respond(hit.body, hit.status, origin, { 'Content-Type': hit.headers.get('Content-Type') ?? 'application/json' });
+    if (hit) return respond(hit.body, hit.status, origin, {
+      'Content-Type': hit.headers.get('Content-Type') ?? 'application/json',
+      'Cache-Control': CLIENT_CACHE,
+    });
 
     const headers = { ...route.headers };
     if (url.pathname.startsWith('/api/podcasts/')) {
@@ -85,7 +101,7 @@ export default {
     const contentType = upstream.headers.get('Content-Type') ?? 'application/json';
     const body = await upstream.arrayBuffer();
 
-    if (upstream.status === 200) {
+    if (upstream.status === 200 && !hasTopLevelError(body, contentType)) {
       await cache.put(
         cacheKey,
         new Response(body, {
@@ -96,7 +112,7 @@ export default {
     }
     return respond(body, upstream.status, origin, {
       'Content-Type': contentType,
-      ...(upstream.status === 200 ? { 'Cache-Control': `max-age=${CACHE_SECONDS}` } : {}),
+      ...(upstream.status === 200 ? { 'Cache-Control': CLIENT_CACHE } : {}),
     });
   },
 } satisfies ExportedHandler<Env>;
