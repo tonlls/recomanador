@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Recommender",
-    "language": "Language"
+    "language": "Language",
+    "attribution": "This product uses the TMDB API but is not endorsed or certified by TMDB."
   },
   "types": {
     "tv": "TV shows",

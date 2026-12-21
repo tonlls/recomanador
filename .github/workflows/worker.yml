@@ -1,0 +1,57 @@
+name: Deploy Worker
+
+on:
+  push:
+    branches: [main]
+    paths: ['worker/**', '.github/workflows/worker.yml']
+  workflow_dispatch:
+
+concurrency: worker-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npx vitest run
+      - name: Compute allowed origins
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          owner="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          echo "ALLOWED_ORIGINS=https://${owner}.github.io,http://localhost:5173" >> "$GITHUB_ENV"
+      - name: Deploy Worker
+        run: npx wrangler deploy --var "ALLOWED_ORIGINS:${ALLOWED_ORIGINS}"
+      - name: Upload secrets
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
+          PODCASTINDEX_KEY: ${{ secrets.PODCASTINDEX_KEY }}
+          PODCASTINDEX_SECRET: ${{ secrets.PODCASTINDEX_SECRET }}
+          ACCESS_CODE: ${{ secrets.ACCESS_CODE }}
+        run: |
+          node -e '
+            const names = ["TMDB_TOKEN","LASTFM_KEY","PODCASTINDEX_KEY","PODCASTINDEX_SECRET","ACCESS_CODE"];
+            const out = {};
+            for (const n of names) {
+              if (!process.env[n]) { console.error("Missing secret: " + n); process.exit(1); }
+              out[n] = process.env[n];
+            }
+            require("fs").writeFileSync("secrets.json", JSON.stringify(out));
+          '
+          npx wrangler secret bulk secrets.json
+          rm -f secrets.json

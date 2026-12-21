@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Recomanador",
-    "language": "Idioma"
+    "language": "Idioma",
+    "attribution": "Aquest producte utilitza l'API de TMDB però no està avalat ni certificat per TMDB."
   },
   "types": {
     "tv": "Sèries",

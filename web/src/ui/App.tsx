@@ -91,6 +91,9 @@ export default function App({ queryClient }: { queryClient?: QueryClient } = {})
         </label>
       </header>
       <main>{body}</main>
+      <footer className="footer">
+        <small>{t('app.attribution')}</small>
+      </footer>
     </QueryClientProvider>
   )
 }
