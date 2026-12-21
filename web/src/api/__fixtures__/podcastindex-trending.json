@@ -1,0 +1,5 @@
+{"status":"true","feeds":[
+{"id":100,"title":"Catalunya Cultura","url":"https://feeds.example/cat.xml","link":"https://cat.example","image":"https://img.example/cat.jpg","itunesId":123456,"language":"ca","trendScore":80,"categories":{"55":"News","77":"Society"}},
+{"id":101,"title":"Tech Daily","url":"https://feeds.example/tech.xml","link":"https://tech.example","image":"https://img.example/tech.jpg","itunesId":null,"language":"en-us","trendScore":40,"categories":{"102":"Technology"}},
+{"id":102,"title":"Catalunya Cultura","url":"https://feeds.example/cat.xml","link":"https://cat.example","image":"https://img.example/cat.jpg","itunesId":null,"language":"ca","trendScore":10,"categories":null}
+]}
