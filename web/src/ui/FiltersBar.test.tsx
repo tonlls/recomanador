@@ -31,8 +31,10 @@ describe('FiltersBar', () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
     renderWithClient(<FiltersBar type="tv" filters={{ languages: [], genres: [], providers: [] }} onChange={onChange} />)
-    await user.type(screen.getByLabelText('Fins a'), '19')
+    const to = screen.getByLabelText('Fins a') as HTMLInputElement
+    await user.type(to, '19')
     await user.tab()
+    expect(to.value).toBe('')
     await new Promise((r) => setTimeout(r, 500))
     expect(onChange).not.toHaveBeenCalled()
   })

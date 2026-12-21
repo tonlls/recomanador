@@ -62,7 +62,7 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
   const rec = useQuery({
     queryKey: ['rec', type, lang, likedKeys, prefs.dismissed, normalizeFilters(type, filters)],
     queryFn: () => recommend(type, prefs, lang),
-    placeholderData: keepPreviousData,
+    placeholderData: (prev, prevQuery) => (prevQuery?.queryKey[1] === type ? prev : undefined),
   })
   const crossFilters = { languages: filters.languages, yearFrom: filters.yearFrom, yearTo: filters.yearTo, minRating: filters.minRating }
   const cross = useQuery({

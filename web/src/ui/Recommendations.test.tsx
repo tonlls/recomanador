@@ -173,4 +173,14 @@ describe('Recommendations', () => {
     expect(screen.queryByText('Carregant…')).toBeNull()
     expect(screen.getByText('Rec tv 2')).toBeTruthy()
   })
+
+  it('switching tabs shows loading, not previous tab items', async () => {
+    const user = userEvent.setup()
+    renderWithClient(<Harness initial={base()} />)
+    await screen.findByText('Rec tv 1')
+    recMock.mockImplementation(() => new Promise(() => {}))
+    await user.click(screen.getByRole('tab', { name: 'Pel·lícules' }))
+    expect(screen.queryByText('Rec tv 1')).toBeNull()
+    expect(screen.getByText('Carregant…')).toBeTruthy()
+  })
 })

@@ -44,7 +44,10 @@ function YearInput({ value, onCommit }: { value: number | undefined; onCommit: (
         const v = e.target.value
         timer.current = setTimeout(() => commit(v), YEAR_DEBOUNCE_MS)
       }}
-      onBlur={() => commit(text)}
+      onBlur={() => {
+        commit(text)
+        if (parseYear(text) === null) setText(value === undefined ? '' : String(value))
+      }}
       onKeyDown={(e) => e.key === 'Enter' && commit(text)}
     />
   )
