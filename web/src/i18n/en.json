@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Recommender"
+    "title": "Recommender",
+    "language": "Language"
   },
   "types": {
     "tv": "TV shows",
@@ -14,7 +15,8 @@
     "placeholder": "Access code",
     "submit": "Enter",
     "invalid": "The access code is incorrect. Please try again.",
-    "expired": "The access code is no longer valid. Please enter it again."
+    "expired": "The access code is no longer valid. Please enter it again.",
+    "label": "Access code"
   },
   "onboarding": {
     "welcome": "Welcome to the Recommender",
@@ -26,7 +28,13 @@
     "search": "Search by title or name",
     "noResults": "No results",
     "selected": "Selected",
-    "remove": "Remove"
+    "remove": "Remove",
+    "progress": "Step {{current}} of {{total}}",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "loadError": "Couldn't load the results.",
+    "nothingSelected": "You haven't selected anything yet.",
+    "loading": "Loading…"
   },
   "filters": {
     "title": "Filters",
@@ -105,11 +113,13 @@
     "loadMore": "Show more",
     "year": "Year: {{year}}",
     "rating": "Rating: {{rating}}",
-    "seasons": "{{count}} seasons",
-    "minutes": "{{count}} min",
     "listen": "Listen",
     "open": "Open",
-    "noImage": "No image"
+    "noImage": "No image",
+    "seasons_one": "{{count}} season",
+    "seasons_other": "{{count}} seasons",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
   },
   "actions": {
     "like": "Like",

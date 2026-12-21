@@ -6,6 +6,7 @@ import es from './es.json'
 import en from './en.json'
 
 export function initI18n(lang: UiLang): void {
+  if (typeof document !== 'undefined') document.documentElement.lang = lang
   const resources = {
     ca: { translation: ca },
     es: { translation: es },

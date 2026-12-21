@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Recomendador"
+    "title": "Recomendador",
+    "language": "Idioma"
   },
   "types": {
     "tv": "Series",
@@ -14,7 +15,8 @@
     "placeholder": "Código de acceso",
     "submit": "Entrar",
     "invalid": "El código de acceso no es correcto. Inténtalo de nuevo.",
-    "expired": "El código de acceso ya no es válido. Introdúcelo de nuevo."
+    "expired": "El código de acceso ya no es válido. Introdúcelo de nuevo.",
+    "label": "Código de acceso"
   },
   "onboarding": {
     "welcome": "Bienvenido al Recomendador",
@@ -26,7 +28,13 @@
     "search": "Busca por título o nombre",
     "noResults": "Sin resultados",
     "selected": "Seleccionados",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "progress": "Paso {{current}} de {{total}}",
+    "selectedCount_one": "{{count}} seleccionado",
+    "selectedCount_other": "{{count}} seleccionados",
+    "loadError": "No se han podido cargar los resultados.",
+    "nothingSelected": "Todavía no has seleccionado nada.",
+    "loading": "Cargando…"
   },
   "filters": {
     "title": "Filtros",
@@ -105,11 +113,13 @@
     "loadMore": "Mostrar más",
     "year": "Año: {{year}}",
     "rating": "Nota: {{rating}}",
-    "seasons": "{{count}} temporadas",
-    "minutes": "{{count}} min",
     "listen": "Escuchar",
     "open": "Abrir",
-    "noImage": "Sin imagen"
+    "noImage": "Sin imagen",
+    "seasons_one": "{{count}} temporada",
+    "seasons_other": "{{count}} temporadas",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
   },
   "actions": {
     "like": "Me gusta",

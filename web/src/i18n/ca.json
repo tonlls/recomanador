@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Recomanador"
+    "title": "Recomanador",
+    "language": "Idioma"
   },
   "types": {
     "tv": "Sèries",
@@ -14,7 +15,8 @@
     "placeholder": "Codi d'accés",
     "submit": "Entra",
     "invalid": "El codi d'accés no és correcte. Torna-ho a provar.",
-    "expired": "El codi d'accés ha deixat de ser vàlid. Introdueix-lo de nou."
+    "expired": "El codi d'accés ha deixat de ser vàlid. Introdueix-lo de nou.",
+    "label": "Codi d'accés"
   },
   "onboarding": {
     "welcome": "Benvingut al Recomanador",
@@ -26,7 +28,13 @@
     "search": "Cerca per títol o nom",
     "noResults": "Cap resultat",
     "selected": "Seleccionats",
-    "remove": "Treu"
+    "remove": "Treu",
+    "progress": "Pas {{current}} de {{total}}",
+    "selectedCount_one": "{{count}} seleccionat",
+    "selectedCount_other": "{{count}} seleccionats",
+    "loadError": "No s'han pogut carregar els resultats.",
+    "nothingSelected": "Encara no has seleccionat res.",
+    "loading": "Carregant…"
   },
   "filters": {
     "title": "Filtres",
@@ -105,11 +113,13 @@
     "loadMore": "Mostra'n més",
     "year": "Any: {{year}}",
     "rating": "Nota: {{rating}}",
-    "seasons": "{{count}} temporades",
-    "minutes": "{{count}} min",
     "listen": "Escolta",
     "open": "Obre",
-    "noImage": "Sense imatge"
+    "noImage": "Sense imatge",
+    "seasons_one": "{{count}} temporada",
+    "seasons_other": "{{count}} temporades",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min"
   },
   "actions": {
     "like": "M'agrada",
