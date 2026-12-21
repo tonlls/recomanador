@@ -69,6 +69,13 @@ async function deezer(name: string): Promise<{ image?: string }> {
 
 const toItems = (list: LfmArtist[]) => mapLimit(list, 5, (a, i) => enrich(a, i, list.length))
 
+/** Top artists for a Last.fm tag (used for language tags); `language` is assigned when the tags don't reveal one. */
+export async function artistsByTag(tag: string, language?: string, page = 1): Promise<Item[]> {
+  const r = await lfm<{ topartists?: { artist?: OneOrMany<LfmArtist> } }>('tag.getTopArtists', { tag, page, limit: LIMIT })
+  const items = await toItems(arr(r.topartists?.artist))
+  return items.map((i) => ({ ...i, language: i.language ?? language }))
+}
+
 export const artistSource: Source = {
   type: 'artist',
   async popular(_lang, page) {
