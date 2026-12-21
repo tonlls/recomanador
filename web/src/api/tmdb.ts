@@ -1,7 +1,7 @@
 import { tmdbLocale } from '../i18n'
 import { genreQueries, tmdbGenreToCanonical } from '../domain/genres'
 import type { Filters, Genre, Item, MediaType, UiLang } from '../domain/types'
-import { apiGet } from './client'
+import { apiGet, Unauthorized } from './client'
 import type { Source } from './sources'
 
 interface TmdbResult {
@@ -78,6 +78,7 @@ function makeSource(type: 'tv' | 'movie'): Source {
     },
     byGenres(genres: Genre[], lang: UiLang, page: number, filters?: Filters) {
       const ids = uniq(genres.flatMap((g) => genreQueries[g].tmdb ?? []))
+      if (genres.length && !ids.length) return Promise.resolve([])
       const params: Params = {
         page, sort_by: 'popularity.desc',
         with_genres: ids.length ? ids.join('|') : undefined,
@@ -91,6 +92,11 @@ function makeSource(type: 'tv' | 'movie'): Source {
       const dateKey = type === 'movie' ? 'primary_release_date' : 'first_air_date'
       if (filters?.yearFrom) params[`${dateKey}.gte`] = `${filters.yearFrom}-01-01`
       if (filters?.yearTo) params[`${dateKey}.lte`] = `${filters.yearTo}-12-31`
+      if (type === 'movie' && filters?.duration) {
+        if (filters.duration === 'short') params['with_runtime.lte'] = 89
+        else if (filters.duration === 'medium') { params['with_runtime.gte'] = 90; params['with_runtime.lte'] = 120 }
+        else params['with_runtime.gte'] = 121
+      }
       if (filters?.minRating) { params['vote_average.gte'] = filters.minRating; params['vote_count.gte'] = 50 }
       return items(`/api/tmdb/discover/${type}`, params, lang)
     },
@@ -107,3 +113,20 @@ function makeSource(type: 'tv' | 'movie'): Source {
 
 export const tvSource = makeSource('tv')
 export const movieSource = makeSource('movie')
+
+/** Lazily fills movie runtime (durationMin) or tv number of seasons from the details endpoint. */
+export async function ensureDetails(item: Item): Promise<Item> {
+  if (item.type !== 'movie' && item.type !== 'tv') return item
+  if (item.type === 'movie' ? item.durationMin !== undefined : item.seasons !== undefined) return item
+  try {
+    if (item.type === 'movie') {
+      const d = await apiGet<{ runtime?: number | null }>(`/api/tmdb/movie/${item.id}`)
+      return d.runtime ? { ...item, durationMin: d.runtime } : item
+    }
+    const d = await apiGet<{ number_of_seasons?: number | null }>(`/api/tmdb/tv/${item.id}`)
+    return d.number_of_seasons ? { ...item, seasons: d.number_of_seasons } : item
+  } catch (e) {
+    if (e instanceof Unauthorized) throw e
+    return item
+  }
+}

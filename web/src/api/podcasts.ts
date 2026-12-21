@@ -69,6 +69,7 @@ export const podcastSource: Source = {
     }, q),
   async byGenres(genres: Genre[], _lang: UiLang, page: number, filters?: Filters) {
     const cats = [...new Set(genres.map((g) => genreQueries[g].podcastCategory).filter((c): c is string => !!c))]
+    if (genres.length && !cats.length) return []
     const lang = filters?.languages.length ? filters.languages.join(',') : undefined
     return withFallback(() => trending(page, cats.join(',') || undefined, lang), cats.join(' ') || 'podcast')
   },

@@ -6,7 +6,7 @@ import providers from './__fixtures__/tmdb-watch-providers.json'
 
 vi.mock('./client', async (orig) => ({ ...(await orig<typeof import('./client')>()), apiGet: vi.fn() }))
 import { apiGet } from './client'
-import { movieSource, tvSource } from './tmdb'
+import { ensureDetails, movieSource, tvSource } from './tmdb'
 
 const get = vi.mocked(apiGet)
 beforeEach(() => { get.mockReset() })
@@ -56,5 +56,41 @@ describe('tmdb', () => {
     const [path, params] = get.mock.calls[0]
     expect(path).toBe('/api/tmdb/discover/tv')
     expect(params).toMatchObject({ with_genres: '28|10759', page: 2, language: 'es-ES', watch_region: 'ES', with_watch_providers: '8|119', with_watch_monetization_types: 'flatrate|free|ads' })
+  })
+
+  it('ensureDetails sets runtime for movie and seasons for tv', async () => {
+    const base = { title: 'x', genres: [], popularity: 0, url: '' }
+    get.mockResolvedValueOnce({ runtime: 136 })
+    const m = await ensureDetails({ ...base, key: 'movie:603', type: 'movie', id: '603' })
+    expect(get.mock.calls[0][0]).toBe('/api/tmdb/movie/603')
+    expect(m.durationMin).toBe(136)
+    get.mockResolvedValueOnce({ number_of_seasons: 4 })
+    const t = await ensureDetails({ ...base, key: 'tv:1', type: 'tv', id: '1' })
+    expect(get.mock.calls[1][0]).toBe('/api/tmdb/tv/1')
+    expect(t.seasons).toBe(4)
+    expect(await ensureDetails(m)).toBe(m)
+    expect(get).toHaveBeenCalledTimes(2)
+    get.mockRejectedValueOnce(new Error('x'))
+    const bad = { ...base, key: 'movie:2', type: 'movie' as const, id: '2' }
+    expect(await ensureDetails(bad)).toBe(bad)
+  })
+
+  it('movie byGenres maps duration to with_runtime params', async () => {
+    get.mockResolvedValue({ results: [] })
+    const f = (duration: 'short' | 'medium' | 'long') => ({ languages: [], genres: [], providers: [], duration })
+    await movieSource.byGenres(['action'], 'en', 1, f('short'))
+    await movieSource.byGenres(['action'], 'en', 1, f('medium'))
+    await movieSource.byGenres(['action'], 'en', 1, f('long'))
+    const p = get.mock.calls.map((c) => c[1])
+    expect(p[0]).toMatchObject({ 'with_runtime.lte': 89 })
+    expect(p[0]).not.toHaveProperty('with_runtime.gte')
+    expect(p[1]).toMatchObject({ 'with_runtime.gte': 90, 'with_runtime.lte': 120 })
+    expect(p[2]).toMatchObject({ 'with_runtime.gte': 121 })
+    expect(p[2]).not.toHaveProperty('with_runtime.lte')
+  })
+
+  it('byGenres with no mappable genre returns empty', async () => {
+    expect(await tvSource.byGenres(['rock'], 'en', 1)).toEqual([])
+    expect(get).not.toHaveBeenCalled()
   })
 })

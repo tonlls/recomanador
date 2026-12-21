@@ -52,4 +52,9 @@ describe('podcastSource', () => {
     const item = { key: 'podcast:100', type: 'podcast' as const, id: '100', title: 'x', genres: [], popularity: 0, url: '' }
     expect(await ensureDuration(item)).toEqual(item)
   })
+
+  it('byGenres with no mappable genre returns empty', async () => {
+    expect(await podcastSource.byGenres(['rock'], 'en', 1)).toEqual([])
+    expect(get).not.toHaveBeenCalled()
+  })
 })

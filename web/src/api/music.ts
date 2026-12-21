@@ -24,39 +24,50 @@ function popularity(a: LfmArtist, idx: number, n: number): number {
   return n > 0 ? 1 - idx / n : 0
 }
 
-async function enrich(a: LfmArtist, idx: number, n: number): Promise<Item> {
+/** Runs fn over items with at most `limit` in flight, preserving order. */
+async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T, i: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length)
+  let next = 0
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++
+        out[i] = await fn(items[i], i)
+      }
+    }),
+  )
+  return out
+}
+
+/** `knownGenre`: genre already known from the queried tag; skips the getTopTags call. */
+async function enrich(a: LfmArtist, idx: number, n: number, knownGenre?: Genre): Promise<Item> {
   const [tagsRes, dzRes] = await Promise.allSettled([
-    lfm<{ toptags?: { tag?: OneOrMany<{ name: string }> } }>('artist.getTopTags', { artist: a.name }),
+    knownGenre
+      ? Promise.resolve(undefined)
+      : lfm<{ toptags?: { tag?: OneOrMany<{ name: string }> } }>('artist.getTopTags', { artist: a.name }),
     deezer(a.name),
   ])
-  const names = tagsRes.status === 'fulfilled' ? arr(tagsRes.value.toptags?.tag).slice(0, 10).map((t) => t.name) : []
-  const genres = [...new Set(names.map(lastfmTagToGenre).filter((g): g is Genre => !!g))]
+  const names = tagsRes.status === 'fulfilled' && tagsRes.value ? arr(tagsRes.value.toptags?.tag).slice(0, 10).map((t) => t.name) : []
+  const genres = knownGenre ? [knownGenre] : [...new Set(names.map(lastfmTagToGenre).filter((g): g is Genre => !!g))]
   const dz = dzRes.status === 'fulfilled' ? dzRes.value : {}
   return {
     key: `artist:${a.name}`, type: 'artist', id: a.name, title: a.name,
     genres, language: languageFromTags(names),
     popularity: popularity(a, idx, n),
-    image: dz.image, previewUrl: dz.previewUrl,
+    image: dz.image,
     url: a.url || `https://www.last.fm/music/${encodeURIComponent(a.name)}`,
   }
 }
 
-async function deezer(name: string): Promise<{ image?: string; previewUrl?: string }> {
-  const res = await apiGet<{ data?: { id: number; name: string; picture_medium?: string; picture_big?: string }[] }>(
+async function deezer(name: string): Promise<{ image?: string }> {
+  const res = await apiGet<{ data?: { name: string; picture_medium?: string; picture_big?: string }[] }>(
     '/api/deezer/search/artist', { q: name, limit: 5 },
   )
   const hit = (res.data ?? []).find((d) => d.name.toLowerCase() === name.toLowerCase())
-  if (!hit) return {}
-  const image = hit.picture_medium || hit.picture_big || undefined
-  let previewUrl: string | undefined
-  try {
-    const top = await apiGet<{ data?: { preview?: string }[] }>(`/api/deezer/artist/${hit.id}/top`, { limit: 1 })
-    previewUrl = top.data?.[0]?.preview || undefined
-  } catch { /* preview is optional */ }
-  return { image, previewUrl }
+  return { image: hit?.picture_medium || hit?.picture_big || undefined }
 }
 
-const toItems = (list: LfmArtist[]) => Promise.all(list.map((a, i) => enrich(a, i, list.length)))
+const toItems = (list: LfmArtist[]) => mapLimit(list, 5, (a, i) => enrich(a, i, list.length))
 
 export const artistSource: Source = {
   type: 'artist',
@@ -73,12 +84,17 @@ export const artistSource: Source = {
     return toItems(arr(r.similarartists?.artist))
   },
   async byGenres(genres, _lang, page) {
-    const tags = [...new Set(genres.map((g) => genreQueries[g].lastfmTag).filter((t): t is string => !!t))]
-    const lists = await Promise.all(
-      tags.map((tag) => lfm<{ topartists?: { artist?: OneOrMany<LfmArtist> } }>('tag.getTopArtists', { tag, page, limit: LIMIT })),
+    const pairs = [...new Map(genres.filter((g) => genreQueries[g].lastfmTag).map((g) => [genreQueries[g].lastfmTag!, g])).entries()]
+    if (!pairs.length) return []
+    const settled = await Promise.allSettled(
+      pairs.map(([tag]) => lfm<{ topartists?: { artist?: OneOrMany<LfmArtist> } }>('tag.getTopArtists', { tag, page, limit: LIMIT })),
     )
+    const ok = settled.flatMap((r, i) => (r.status === 'fulfilled' ? [{ list: arr(r.value.topartists?.artist), genre: pairs[i][1] }] : []))
+    if (!ok.length) throw (settled[0] as PromiseRejectedResult).reason
     const seen = new Set<string>()
-    const merged = lists.flatMap((l) => arr(l.topartists?.artist)).filter((a) => !seen.has(a.name) && !!seen.add(a.name))
-    return toItems(merged)
+    const merged: { a: LfmArtist; genre: Genre }[] = []
+    for (const { list, genre } of ok) for (const a of list) if (!seen.has(a.name)) { seen.add(a.name); merged.push({ a, genre }) }
+    const capped = merged.slice(0, LIMIT)
+    return mapLimit(capped, 5, ({ a, genre }, i) => enrich(a, i, capped.length, genre))
   },
 }
