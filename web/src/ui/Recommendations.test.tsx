@@ -162,4 +162,15 @@ describe('Recommendations', () => {
     await user.click(await screen.findByRole('button', { name: 'Cancel·la' }))
     expect(await screen.findByRole('tab', { name: 'Sèries' })).toBeTruthy()
   })
+
+  it('dismiss removes item immediately without loading state', async () => {
+    const user = userEvent.setup()
+    renderWithClient(<Harness initial={base()} />)
+    const tile = (await screen.findByText('Rec tv 1')).closest('li')!
+    recMock.mockImplementation(() => new Promise(() => {})) // refetch never resolves
+    await user.click(within(tile).getByRole('button', { name: 'Descarta' }))
+    expect(screen.queryByText('Rec tv 1')).toBeNull()
+    expect(screen.queryByText('Carregant…')).toBeNull()
+    expect(screen.getByText('Rec tv 2')).toBeTruthy()
+  })
 })

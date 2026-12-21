@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { listProviders } from '../api/tmdb'
 import { hasQuery } from '../domain/cross'
@@ -15,6 +16,39 @@ export function genresFor(type: MediaType): Genre[] {
 }
 
 const toggle = <T,>(list: T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+const YEAR_DEBOUNCE_MS = 400
+const parseYear = (v: string): number | undefined | null =>
+  v.trim() === '' ? undefined : /^\d{4}$/.test(v.trim()) && Number(v) >= 1800 && Number(v) <= 2100 ? Number(v) : null
+
+/** Keeps a local draft; commits a full valid year (or empty) on blur, Enter or after a pause. */
+function YearInput({ value, onCommit }: { value: number | undefined; onCommit: (v: number | undefined) => void }) {
+  const [text, setText] = useState(value === undefined ? '' : String(value))
+  const timer = useRef<ReturnType<typeof setTimeout>>()
+  useEffect(() => setText(value === undefined ? '' : String(value)), [value])
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const commit = (v: string) => {
+    clearTimeout(timer.current)
+    const parsed = parseYear(v)
+    if (parsed !== null && parsed !== value) onCommit(parsed)
+  }
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      maxLength={4}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        clearTimeout(timer.current)
+        const v = e.target.value
+        timer.current = setTimeout(() => commit(v), YEAR_DEBOUNCE_MS)
+      }}
+      onBlur={() => commit(text)}
+      onKeyDown={(e) => e.key === 'Enter' && commit(text)}
+    />
+  )
+}
 
 export interface FiltersBarProps {
   type: MediaType
@@ -107,11 +141,11 @@ export default function FiltersBar({ type, filters, onChange }: FiltersBarProps)
         <legend>{t('filters.year')}</legend>
         <label>
           {t('filters.yearFrom')}{' '}
-          <input type="number" value={filters.yearFrom ?? ''} onChange={(e) => set({ yearFrom: num(e.target.value) })} />
+          <YearInput value={filters.yearFrom} onCommit={(yearFrom) => set({ yearFrom })} />
         </label>{' '}
         <label>
           {t('filters.yearTo')}{' '}
-          <input type="number" value={filters.yearTo ?? ''} onChange={(e) => set({ yearTo: num(e.target.value) })} />
+          <YearInput value={filters.yearTo} onCommit={(yearTo) => set({ yearTo })} />
         </label>
       </fieldset>
 

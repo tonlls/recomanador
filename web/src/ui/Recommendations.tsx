@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { filterCapabilities } from '../domain/filters'
@@ -39,6 +39,17 @@ function activeFilterLabels(type: MediaType, f: Filters, t: (k: string) => strin
   return out
 }
 
+/** Drops filters that do not apply to the type, so changing them does not refetch. */
+function normalizeFilters(type: MediaType, f: Filters): Filters {
+  const cap = filterCapabilities[type]
+  return {
+    languages: f.languages, genres: f.genres, yearFrom: f.yearFrom, yearTo: f.yearTo,
+    providers: cap.has('providers') ? f.providers : [],
+    minRating: cap.has('minRating') ? f.minRating : undefined,
+    duration: cap.has('duration') ? f.duration : undefined,
+  }
+}
+
 export default function Recommendations({ prefs, onPrefsChange }: RecommendationsProps) {
   const { t } = useTranslation()
   const [type, setType] = useState<MediaType>('tv')
@@ -49,13 +60,15 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
   const { filters } = prefs
 
   const rec = useQuery({
-    queryKey: ['rec', type, lang, likedKeys, prefs.dismissed, filters],
+    queryKey: ['rec', type, lang, likedKeys, prefs.dismissed, normalizeFilters(type, filters)],
     queryFn: () => recommend(type, prefs, lang),
+    placeholderData: keepPreviousData,
   })
   const crossFilters = { languages: filters.languages, yearFrom: filters.yearFrom, yearTo: filters.yearTo, minRating: filters.minRating }
   const cross = useQuery({
     queryKey: ['cross', lang, likedKeys, prefs.dismissed, crossFilters],
     queryFn: () => recommendCross(prefs, lang),
+    placeholderData: keepPreviousData,
   })
 
   const like = (item: Item) =>
@@ -86,6 +99,9 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
     </ul>
   )
 
+  const hidden = new Set(prefs.dismissed)
+  const shown = rec.data ? rec.data.items.filter((c) => !hidden.has(c.item.key)) : []
+  const crossShown = (cross.data ?? []).filter((c) => !hidden.has(c.item.key))
   let body
   if (rec.isPending) {
     body = <p role="status">{t('rec.loading')}</p>
@@ -98,7 +114,7 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
         </button>
       </div>
     )
-  } else if (rec.data.items.length === 0) {
+  } else if (shown.length === 0) {
     const active = activeFilterLabels(type, filters, t)
     body = (
       <div className="empty">
@@ -121,7 +137,7 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
       </div>
     )
   } else {
-    body = cards(rec.data.items, typeName)
+    body = cards(shown, typeName)
   }
 
   return (
@@ -147,7 +163,7 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
         {body}
       </div>
 
-      {(cross.isError || (cross.data && cross.data.length > 0)) && (
+      {(cross.isError || crossShown.length > 0) && (
         <section className="cross">
           <h3>{t('rec.alsoLike')}</h3>
           {cross.isError ? (
@@ -158,7 +174,7 @@ export default function Recommendations({ prefs, onPrefsChange }: Recommendation
               </button>
             </div>
           ) : (
-            cards(cross.data ?? [], t('rec.alsoLike'))
+            cards(crossShown, t('rec.alsoLike'))
           )}
         </section>
       )}
