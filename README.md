@@ -43,6 +43,10 @@ Al repositori: *Settings → Secrets and variables → Actions → New repositor
 3. Copia l'URL del Worker (surt als logs de `wrangler deploy`, del tipus `https://recomanador-proxy.<subdomini>.workers.dev`).
 4. Desa'l a *Settings → Secrets and variables → Actions → Variables* com a variable de repositori `WORKER_URL`.
 
+Nota: el primer push a `main` pot fallar mentre no existeixin tots els secrets i la variable `WORKER_URL`. Quan els tinguis, torna a executar el workflow amb *Run workflow* (`workflow_dispatch`).
+
+Si uses un domini propi per a la web, actualitza `ALLOWED_ORIGINS` (a `worker.yml`) perqu� inclogui aquest origen.
+
 ### 6. Activar GitHub Pages
 
 *Settings → Pages → Build and deployment → Source: **GitHub Actions***. Després executa *Actions → Deploy Pages → Run workflow* (o fes un push a `main` que toqui `web/`). La web quedarà a `https://<propietari>.github.io/<repositori>/`.

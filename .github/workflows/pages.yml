@@ -28,9 +28,21 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npx vitest run
+      - name: Check WORKER_URL
+        env:
+          VITE_WORKER_URL: ${{ vars.WORKER_URL }}
+        run: test -n "$VITE_WORKER_URL" || { echo "::error::Missing repo variable WORKER_URL"; exit 1; }
+      - name: Compute base path
+        env:
+          REPO: ${{ github.event.repository.name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          repo_l="$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
+          owner_l="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          if [ "$repo_l" = "${owner_l}.github.io" ]; then base="/"; else base="/${REPO}/"; fi
+          echo "VITE_BASE=${base}" >> "$GITHUB_ENV"
       - name: Build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
           VITE_WORKER_URL: ${{ vars.WORKER_URL }}
         run: npm run build
       - name: SPA fallback
