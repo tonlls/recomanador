@@ -62,7 +62,7 @@ export default {
     const keyUrl = new URL(route.target);
     keyUrl.searchParams.delete('api_key');
     const cacheKey = new Request(keyUrl.toString(), { method: 'GET' });
-    const cache = caches.default;
+    const cache = (caches as unknown as { default: Cache }).default;
 
     const hit = await cache.match(cacheKey);
     if (hit) return respond(hit.body, hit.status, origin, { 'Content-Type': hit.headers.get('Content-Type') ?? 'application/json' });
