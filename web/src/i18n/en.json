@@ -47,7 +47,10 @@
     "minRating": "Minimum rating",
     "duration": "Duration",
     "clear": "Clear filters",
-    "any": "Any"
+    "any": "Any",
+    "providersLoading": "Loading platforms…",
+    "providersError": "Could not load the platforms.",
+    "activeList": "Active filters"
   },
   "duration": {
     "short": "Short",
@@ -119,7 +122,9 @@
     "seasons_one": "{{count}} season",
     "seasons_other": "{{count}} seasons",
     "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min"
+    "minutes_other": "{{count}} min",
+    "becauseGenres": "Because you like the genres {{genres}}",
+    "loading": "Loading…"
   },
   "actions": {
     "like": "Like",
@@ -129,7 +134,8 @@
     "next": "Next",
     "back": "Back",
     "skip": "Skip",
-    "finish": "Finish"
+    "finish": "Finish",
+    "cancel": "Cancel"
   },
   "empty": {
     "title": "No results",

@@ -47,7 +47,10 @@
     "minRating": "Nota mínima",
     "duration": "Durada",
     "clear": "Treu els filtres",
-    "any": "Qualsevol"
+    "any": "Qualsevol",
+    "providersLoading": "Carregant plataformes…",
+    "providersError": "No s'han pogut carregar les plataformes.",
+    "activeList": "Filtres actius"
   },
   "duration": {
     "short": "Curta",
@@ -119,7 +122,9 @@
     "seasons_one": "{{count}} temporada",
     "seasons_other": "{{count}} temporades",
     "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min"
+    "minutes_other": "{{count}} min",
+    "becauseGenres": "Perquè t'agraden els gèneres {{genres}}",
+    "loading": "Carregant…"
   },
   "actions": {
     "like": "M'agrada",
@@ -129,7 +134,8 @@
     "next": "Següent",
     "back": "Enrere",
     "skip": "Omet",
-    "finish": "Acaba"
+    "finish": "Acaba",
+    "cancel": "Cancel·la"
   },
   "empty": {
     "title": "Cap resultat",

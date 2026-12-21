@@ -47,7 +47,10 @@
     "minRating": "Nota mínima",
     "duration": "Duración",
     "clear": "Quitar los filtros",
-    "any": "Cualquiera"
+    "any": "Cualquiera",
+    "providersLoading": "Cargando plataformas…",
+    "providersError": "No se han podido cargar las plataformas.",
+    "activeList": "Filtros activos"
   },
   "duration": {
     "short": "Corta",
@@ -119,7 +122,9 @@
     "seasons_one": "{{count}} temporada",
     "seasons_other": "{{count}} temporadas",
     "minutes_one": "{{count}} min",
-    "minutes_other": "{{count}} min"
+    "minutes_other": "{{count}} min",
+    "becauseGenres": "Porque te gustan los géneros {{genres}}",
+    "loading": "Cargando…"
   },
   "actions": {
     "like": "Me gusta",
@@ -129,7 +134,8 @@
     "next": "Siguiente",
     "back": "Atrás",
     "skip": "Omitir",
-    "finish": "Terminar"
+    "finish": "Terminar",
+    "cancel": "Cancelar"
   },
   "empty": {
     "title": "Sin resultados",

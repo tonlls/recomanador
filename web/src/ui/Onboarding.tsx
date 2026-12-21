@@ -11,9 +11,11 @@ const DEBOUNCE_MS = 300
 export interface OnboardingProps {
   initial: Item[]
   onDone: (liked: Item[]) => void
+  /** When set (edit-tastes mode), shows a Cancel button that leaves without changes. */
+  onCancel?: () => void
 }
 
-export function Onboarding({ initial, onDone }: OnboardingProps) {
+export function Onboarding({ initial, onDone, onCancel }: OnboardingProps) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as UiLang
   const [step, setStep] = useState(0)
@@ -116,6 +118,11 @@ export function Onboarding({ initial, onDone }: OnboardingProps) {
               {t('actions.next')}
             </button>
           </>
+        )}
+        {onCancel && (
+          <button type="button" onClick={onCancel}>
+            {t('actions.cancel')}
+          </button>
         )}
         <button type="button" className="primary" disabled={selected.length < 1} onClick={() => onDone(selected)}>
           {t('actions.finish')}

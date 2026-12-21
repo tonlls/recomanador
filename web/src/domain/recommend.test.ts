@@ -108,4 +108,16 @@ describe('recommendCross', () => {
     expect(tv[0].because).toEqual(['genre:crime'])
     expect(r.filter((c) => c.item.type === 'movie')).toHaveLength(0)
   })
+
+  it('cross respects language filter', async () => {
+    const liked = [mk('movie', 'm', { genres: ['crime'] })]
+    const byGenres = vi.fn(async (_g: Genre[], _l: unknown, _p: number, _f?: unknown) => [
+      mk('tv', 'ca1', { language: 'ca' }), mk('tv', 'en1', { language: 'en' }), mk('tv', 'none'),
+    ])
+    const d = deps({ tv: src('tv', { byGenres }) })
+    const p = prefs(liked, { filters: { languages: ['ca'], genres: [], providers: [8], duration: 'short' } })
+    const r = await recommendCross(p, 'en', d)
+    expect(r.map((c) => c.item.key)).toEqual(['tv:ca1'])
+    expect(byGenres.mock.calls[0][3]).toMatchObject({ languages: ['ca'] })
+  })
 })

@@ -8,15 +8,17 @@ export interface ItemCardProps {
   onToggle?: (item: Item) => void
   onLike?: (item: Item) => void
   onDismiss?: (item: Item) => void
+  /** Line shown under the card, e.g. why it was recommended. */
+  because?: string
 }
 
 function Cover({ item }: { item: Item }) {
   const { t } = useTranslation()
   return item.image ? (
-    <img className="cover" src={item.image} alt={item.title} loading="lazy" />
+    <img className="cover" src={item.image} alt="" loading="lazy" />
   ) : (
-    <div className="cover cover--empty" role="img" aria-label={`${item.title} (${t('rec.noImage')})`}>
-      <span aria-hidden="true">{item.title.slice(0, 1).toUpperCase()}</span>
+    <div className="cover cover--empty" aria-hidden="true" title={t('rec.noImage')}>
+      <span>{item.title.slice(0, 1).toUpperCase()}</span>
     </div>
   )
 }
@@ -31,7 +33,7 @@ function Meta({ item }: { item: Item }) {
   return bits.length ? <p className="tile__meta">{bits.join(' · ')}</p> : null
 }
 
-export default function ItemCard({ item, selected, onToggle, onLike, onDismiss }: ItemCardProps) {
+export default function ItemCard({ item, selected, onToggle, onLike, onDismiss, because }: ItemCardProps) {
   const { t } = useTranslation()
   const body = (
     <>
@@ -52,6 +54,7 @@ export default function ItemCard({ item, selected, onToggle, onLike, onDismiss }
           {body}
         </a>
       )}
+      {because && <p className="tile__because">{because}</p>}
       {(onLike || onDismiss) && (
         <div className="tile__actions">
           {onLike && (

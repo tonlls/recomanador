@@ -6,7 +6,7 @@ import { ensureDetails } from '../api/tmdb'
 import { applyFilters } from './filters'
 import { crossTargets } from './cross'
 import { scoreCandidates, topGenres } from './score'
-import type { Candidate, Genre, Item, MediaType, Prefs, UiLang } from './types'
+import type { Candidate, Filters, Genre, Item, MediaType, Prefs, UiLang } from './types'
 
 export interface Deps {
   sources: Record<MediaType, Source>
@@ -141,12 +141,16 @@ export async function recommend(
 export async function recommendCross(prefs: Prefs, lang: UiLang, deps: Deps = defaultDeps): Promise<Candidate[]> {
   const exclude = new Set([...prefs.liked.map((l) => l.key), ...prefs.dismissed])
   const types: MediaType[] = ['tv', 'movie', 'artist', 'podcast']
+  // Cross-type suggestions honour only language, year and rating (not providers, duration or genres).
+  const { languages, yearFrom, yearTo, minRating } = prefs.filters
+  const crossFilters: Filters = { languages, genres: [], providers: [], yearFrom, yearTo, minRating }
   const perType = await Promise.all(
     types.map(async (type) => {
       const targets = crossTargets(prefs.liked, type)
       if (!targets.length) return []
-      const items = await soft(() => deps.sources[type].byGenres(targets, lang, 1))
-      const cands = positional(items ?? [], 1, exclude).slice(0, CROSS_PER_TYPE)
+      const items = await soft(() => deps.sources[type].byGenres(targets, lang, 1, crossFilters))
+      const kept = applyFilters(positional(items ?? [], 1, exclude), crossFilters, () => undefined)
+      const cands = kept.slice(0, CROSS_PER_TYPE)
       return cands.map((c) => ({ ...c, because: targets.map((g) => `genre:${g}`) }))
     }),
   )

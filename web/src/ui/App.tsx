@@ -7,6 +7,7 @@ import { initI18n } from '../i18n'
 import { loadPrefs, savePrefs } from '../state/prefs'
 import AccessGate from './AccessGate'
 import Onboarding from './Onboarding'
+import Recommendations from './Recommendations'
 
 const LANGS: UiLang[] = ['ca', 'es', 'en']
 
@@ -18,19 +19,6 @@ function makeClient(): QueryClient {
   })
 }
 
-// Task 8 replaces this with <Recommendations prefs onPrefsChange />.
-function RecommendationsPlaceholder({ onEdit }: { onEdit: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <section>
-      <h2>{t('rec.title')}</h2>
-      <button type="button" onClick={onEdit}>
-        {t('actions.editTastes')}
-      </button>
-    </section>
-  )
-}
-
 export default function App({ queryClient }: { queryClient?: QueryClient } = {}) {
   const [client] = useState(() => queryClient ?? makeClient())
   const [prefs, setPrefs] = useState<Prefs>(() => {
@@ -39,7 +27,6 @@ export default function App({ queryClient }: { queryClient?: QueryClient } = {})
     return p
   })
   const [expired, setExpired] = useState(false)
-  const [editing, setEditing] = useState(false)
   const { t } = useTranslation()
 
   const updatePrefs = (next: Prefs) => {
@@ -75,18 +62,17 @@ export default function App({ queryClient }: { queryClient?: QueryClient } = {})
         }}
       />
     )
-  } else if (!prefs.onboarded || editing) {
+  } else if (!prefs.onboarded) {
     body = (
       <Onboarding
         initial={prefs.liked}
         onDone={(liked) => {
-          setEditing(false)
           updatePrefs({ ...prefs, liked, onboarded: true })
         }}
       />
     )
   } else {
-    body = <RecommendationsPlaceholder onEdit={() => setEditing(true)} />
+    body = <Recommendations prefs={prefs} onPrefsChange={updatePrefs} />
   }
 
   return (

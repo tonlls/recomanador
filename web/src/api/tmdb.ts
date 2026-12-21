@@ -130,3 +130,16 @@ export async function ensureDetails(item: Item): Promise<Item> {
     return item
   }
 }
+
+/** Streaming providers available in Spain (TMDB watch/providers/tv), for the filter chips. */
+export async function listProviders(lang: UiLang): Promise<{ id: number; name: string; logo?: string }[]> {
+  const data = await apiGet<{ results?: { provider_id: number; provider_name: string; logo_path?: string | null }[] }>(
+    '/api/tmdb/watch/providers/tv',
+    { watch_region: 'ES', language: tmdbLocale(lang) },
+  )
+  return (data.results ?? []).map((p) => ({
+    id: p.provider_id,
+    name: p.provider_name,
+    logo: p.logo_path ? `https://image.tmdb.org/t/p/w92${p.logo_path}` : undefined,
+  }))
+}

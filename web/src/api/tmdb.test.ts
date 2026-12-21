@@ -6,7 +6,7 @@ import providers from './__fixtures__/tmdb-watch-providers.json'
 
 vi.mock('./client', async (orig) => ({ ...(await orig<typeof import('./client')>()), apiGet: vi.fn() }))
 import { apiGet } from './client'
-import { ensureDetails, movieSource, tvSource } from './tmdb'
+import { ensureDetails, listProviders, movieSource, tvSource } from './tmdb'
 
 const get = vi.mocked(apiGet)
 beforeEach(() => { get.mockReset() })
@@ -92,5 +92,16 @@ describe('tmdb', () => {
   it('byGenres with no mappable genre returns empty', async () => {
     expect(await tvSource.byGenres(['rock'], 'en', 1)).toEqual([])
     expect(get).not.toHaveBeenCalled()
+  })
+
+  it('listProviders maps ES watch providers with logo url', async () => {
+    get.mockResolvedValue({ results: [{ provider_id: 8, provider_name: 'Netflix', logo_path: '/n.png' }, { provider_id: 9, provider_name: 'NoLogo' }] })
+    const r = await listProviders('ca')
+    expect(get.mock.calls[0][0]).toBe('/api/tmdb/watch/providers/tv')
+    expect(get.mock.calls[0][1]).toMatchObject({ watch_region: 'ES', language: 'ca-ES' })
+    expect(r).toEqual([
+      { id: 8, name: 'Netflix', logo: 'https://image.tmdb.org/t/p/w92/n.png' },
+      { id: 9, name: 'NoLogo', logo: undefined },
+    ])
   })
 })

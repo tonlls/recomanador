@@ -2,7 +2,7 @@ import { genreQueries } from './genres'
 import { topGenres } from './score'
 import type { Genre, Item, MediaType } from './types'
 
-function hasQuery(g: Genre, target: MediaType): boolean {
+export function hasQuery(g: Genre, target: MediaType): boolean {
   const q = genreQueries[g]
   if (target === 'tv' || target === 'movie') return !!q.tmdb?.length
   if (target === 'artist') return !!q.lastfmTag
