@@ -24,7 +24,7 @@ const deps = (o: Partial<Record<MediaType, Source>> = {}, extra: Partial<Deps> =
 describe('recommend', () => {
   it("no liked of type falls back to byGenres of other types' top genres, then popular", async () => {
     const liked = [mk('movie', 'm', { genres: ['crime'] })]
-    const byGenres = vi.fn(async () => [mk('tv', 'x'), mk('tv', 'y')])
+    const byGenres = vi.fn(async (_g: Genre[]) => [mk("tv", "x"), mk("tv", "y")])
     const d = deps({ tv: src('tv', { byGenres }) })
     const r = await recommend('tv', prefs(liked), 'en', 2, d)
     expect(byGenres.mock.calls[0][0]).toEqual(['crime'])

@@ -115,7 +115,7 @@ export async function recommend(
     if (providersActive && src.providers) {
       const prov = src.providers.bind(src)
       await mapLimit(head, CONCURRENCY, async (c) => {
-        const ids = await soft(() => prov(c.item))
+        const ids: number[] | undefined = await soft(() => prov(c.item))
         if (ids) providerMap.set(c.item.key, ids)
       })
     }
